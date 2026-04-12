@@ -45,13 +45,6 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="gesture"
-        options={{
-          title: '手势',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="hand.tap" color={color} />,
-        }}
-      />
-      <Tabs.Screen
         name="profile"
         options={{
           title: '我的',
