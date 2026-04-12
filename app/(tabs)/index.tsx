@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StyleSheet, View, Text, Pressable, Image, TextInput, SafeAreaView } from 'react-native';
 
@@ -18,7 +18,9 @@ export default function HomeScreen() {
   };
 
   // 组件挂载时加载保存的名字
-  loadName();
+  useEffect(() => {
+    loadName();
+  }, []);
 
   const saveName = async (newName: string) => {
     try {
