@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StyleSheet, View, Text, Pressable, Alert, Image, ScrollView, FlatList, TextInput, SafeAreaView } from 'react-native';
 
 // 示例数据列表
@@ -10,9 +11,50 @@ const DATA = [
   { id: '5', title: 'React Navigation', emoji: '🧭' },
 ];
 
+const NAME_STORAGE_KEY = '@user_name';
+
 export default function HomeScreen() {
   const [text, setText] = useState('');
   const [name, setName] = useState('用户');
+
+  // 加载保存的名字
+  useEffect(() => {
+    loadName();
+  }, []);
+
+  // 从本地存储加载名字
+  const loadName = async () => {
+    try {
+      const savedName = await AsyncStorage.getItem(NAME_STORAGE_KEY);
+      if (savedName) {
+        setName(savedName);
+      }
+    } catch (error) {
+      console.error('加载名字失败:', error);
+    }
+  };
+
+  // 保存名字到本地存储
+  const saveName = async (newName: string) => {
+    try {
+      await AsyncStorage.setItem(NAME_STORAGE_KEY, newName);
+      setName(newName);
+    } catch (error) {
+      console.error('保存名字失败:', error);
+    }
+  };
+
+  // 清除保存的名字
+  const clearName = async () => {
+    try {
+      await AsyncStorage.removeItem(NAME_STORAGE_KEY);
+      setName('用户');
+      setText('');
+      Alert.alert('成功', '已清除保存的名字');
+    } catch (error) {
+      console.error('清除名字失败:', error);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -33,21 +75,29 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* 输入框 */}
+        {/* 输入框 + 本地存储 */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>✏️ 输入你的名字</Text>
+          <Text style={styles.sectionTitle}>✏️ 设置你的名字</Text>
+          <Text style={styles.storageHint}>💾 会自动保存到本地存储</Text>
           <TextInput
             style={styles.input}
             placeholder="请输入名字..."
             value={text}
             onChangeText={setText}
-            onSubmitEditing={() => setName(text || '用户')}
+            onSubmitEditing={() => saveName(text || '用户')}
           />
-          <Pressable
-            style={styles.button}
-            onPress={() => setName(text || '用户')}>
-            <Text style={styles.buttonText}>确认名字</Text>
-          </Pressable>
+          <View style={styles.buttonGroup}>
+            <Pressable
+              style={[styles.button, styles.buttonPrimary]}
+              onPress={() => saveName(text || '用户')}>
+              <Text style={styles.buttonText}>保存名字</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.button, styles.buttonDanger]}
+              onPress={clearName}>
+              <Text style={styles.buttonText}>重置</Text>
+            </Pressable>
+          </View>
         </View>
 
         {/* 按钮组 */}
@@ -90,6 +140,7 @@ export default function HomeScreen() {
             <Text style={styles.cardText}>创建日期: 2026年4月12日</Text>
             <Text style={styles.cardText}>框架: React Native + Expo</Text>
             <Text style={styles.cardText}>当前名字: {name}</Text>
+            <Text style={styles.cardText}>💾 名字已保存到本地</Text>
           </View>
         </View>
       </ScrollView>
@@ -132,7 +183,12 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: '#333',
-    marginBottom: 12,
+    marginBottom: 8,
+  },
+  storageHint: {
+    fontSize: 12,
+    color: '#34C759',
+    marginBottom: 10,
   },
   // 图片样式
   image: {
@@ -153,15 +209,21 @@ const styles = StyleSheet.create({
   // 按钮样式
   button: {
     paddingVertical: 12,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     borderRadius: 8,
     alignItems: 'center',
   },
   buttonPrimary: {
     backgroundColor: '#007AFF',
+    flex: 1,
   },
   buttonSecondary: {
     backgroundColor: '#f0f0f0',
+    flex: 1,
+    marginLeft: 10,
+  },
+  buttonDanger: {
+    backgroundColor: '#FF3B30',
     flex: 1,
     marginLeft: 10,
   },
