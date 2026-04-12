@@ -27,28 +27,28 @@ export default function TabLayout() {
         name="list"
         options={{
           title: '列表',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="list.bullet" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="list.bullet.rectangle" color={color} />,
         }}
       />
       <Tabs.Screen
         name="explore"
         options={{
           title: '网络',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="globe" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="network" color={color} />,
         }}
       />
       <Tabs.Screen
         name="animate"
         options={{
           title: '动画',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="sparkles" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="play.circle.fill" color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: '我的',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.fill" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.crop.circle.fill" color={color} />,
         }}
       />
     </Tabs>
