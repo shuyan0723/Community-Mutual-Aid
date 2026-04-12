@@ -1,112 +1,299 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View, Text, ScrollView, Pressable, ActivityIndicator, FlatList, Animated } from 'react-native';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+export default function ExploreScreen() {
+  const [loading, setLoading] = useState(false);
+  const [posts, setPosts] = useState<any[]>([]);
+  const [fadeAnim] = useState(new Animated.Value(0));
 
-export default function TabTwoScreen() {
+  // 获取网络数据
+  const fetchPosts = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=5');
+      const data = await response.json();
+      setPosts(data);
+    } catch (error) {
+      console.error('获取数据失败:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 淡入动画
+  const fadeIn = () => {
+    fadeAnim.setValue(0);
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 1000,
+      useNativeDriver: true,
+    }).start();
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <ScrollView style={styles.container}>
+      {/* 头部 */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>🚀 探索更多功能</Text>
+        <Text style={styles.headerSubtitle}>网络请求 · 动画 · 交互</Text>
+      </View>
+
+      {/* 网络请求区域 */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>🌐 网络请求</Text>
+        <Text style={styles.sectionDesc}>点击按钮获取远程数据</Text>
+
+        <Pressable style={styles.fetchButton} onPress={fetchPosts}>
+          <Text style={styles.fetchButtonText}>获取文章列表</Text>
+        </Pressable>
+
+        {loading && (
+          <ActivityIndicator size="large" color="#007AFF" style={{ marginTop: 15 }} />
+        )}
+
+        {posts.length > 0 && (
+          <FlatList
+            data={posts}
+            renderItem={({ item }) => (
+              <View style={styles.postItem}>
+                <Text style={styles.postTitle}>{item.title}</Text>
+                <Text style={styles.postBody}>{item.body}</Text>
+              </View>
+            )}
+            keyExtractor={item => item.id.toString()}
+            scrollEnabled={false}
+            style={{ marginTop: 15 }}
+          />
+        )}
+      </View>
+
+      {/* 动画区域 */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>✨ 动画效果</Text>
+        <Text style={styles.sectionDesc}>Animated API 基础动画</Text>
+
+        <View style={styles.animationDemo}>
+          <Animated.View
+            style={[
+              styles.animatedBox,
+              {
+                opacity: fadeAnim,
+                transform: [
+                  {
+                    scale: fadeAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [0.5, 1],
+                    }),
+                  },
+                ],
+              },
+            ]}
+          >
+            <Text style={styles.animatedText}>🎬</Text>
+          </Animated.View>
+
+          <Pressable style={styles.animButton} onPress={fadeIn}>
+            <Text style={styles.animButtonText}>播放动画</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {/* 计数器示例 */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>🔢 状态管理示例</Text>
+        <CounterDemo />
+      </View>
+
+      {/* 平台信息 */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>📱 平台信息</Text>
+        <PlatformInfo />
+      </View>
+    </ScrollView>
+  );
+}
+
+// 计数器组件
+function CounterDemo() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <View style={styles.counterContainer}>
+      <Text style={styles.countText}>{count}</Text>
+      <View style={styles.counterButtons}>
+        <Pressable
+          style={[styles.counterBtn, styles.counterBtnMinus]}
+          onPress={() => setCount(c => c - 1)}>
+          <Text style={styles.counterBtnText}>-</Text>
+        </Pressable>
+        <Pressable
+          style={[styles.counterBtn, styles.counterBtnPlus]}
+          onPress={() => setCount(c => c + 1)}>
+          <Text style={styles.counterBtnText}>+</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+// 平台信息组件
+function PlatformInfo() {
+  const [platform, setPlatform] = useState('Web');
+
+  return (
+    <View style={styles.platformContainer}>
+      <Text style={styles.platformText}>当前平台: {platform}</Text>
+      <Text style={styles.platformHint}>试试在手机或模拟器上运行</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
   },
-  titleContainer: {
+  header: {
+    padding: 20,
+    backgroundColor: '#007AFF',
+  },
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  headerSubtitle: {
+    fontSize: 14,
+    color: 'rgba(255,255,255,0.8)',
+    marginTop: 5,
+  },
+  section: {
+    margin: 15,
+    padding: 15,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 8,
+  },
+  sectionDesc: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 12,
+  },
+  // 网络请求样式
+  fetchButton: {
+    backgroundColor: '#007AFF',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  fetchButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  postItem: {
+    backgroundColor: '#f9f9f9',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 10,
+  },
+  postTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 5,
+    textTransform: 'capitalize',
+  },
+  postBody: {
+    fontSize: 12,
+    color: '#666',
+    lineHeight: 18,
+  },
+  // 动画样式
+  animationDemo: {
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  animatedBox: {
+    width: 100,
+    height: 100,
+    backgroundColor: '#FFD60A',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 15,
+  },
+  animatedText: {
+    fontSize: 40,
+  },
+  animButton: {
+    backgroundColor: '#FFD60A',
+    paddingVertical: 10,
+    paddingHorizontal: 25,
+    borderRadius: 20,
+  },
+  animButtonText: {
+    color: '#000',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  // 计数器样式
+  counterContainer: {
+    alignItems: 'center',
+    paddingVertical: 15,
+  },
+  countText: {
+    fontSize: 48,
+    fontWeight: 'bold',
+    color: '#007AFF',
+    marginBottom: 15,
+  },
+  counterButtons: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 15,
+  },
+  counterBtn: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  counterBtnMinus: {
+    backgroundColor: '#FF3B30',
+  },
+  counterBtnPlus: {
+    backgroundColor: '#34C759',
+  },
+  counterBtnText: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  // 平台信息样式
+  platformContainer: {
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+  platformText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+  },
+  platformHint: {
+    fontSize: 12,
+    color: '#999',
+    marginTop: 5,
   },
 });
