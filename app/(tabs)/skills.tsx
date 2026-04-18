@@ -34,25 +34,27 @@ export default function SkillsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.searchBar}>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="搜索技能..."
-            placeholderTextColor={Colors.textLight}
-            value={searchText}
-            onChangeText={setSearchText}
-          />
-        </View>
+      <View style={styles.fixedHeader}>
+        <View style={styles.header}>
+          <View style={styles.searchBar}>
+            <TextInput
+              style={styles.searchInput}
+              placeholder="搜索技能..."
+              placeholderTextColor={Colors.textLight}
+              value={searchText}
+              onChangeText={setSearchText}
+            />
+          </View>
 
-        <Pressable
-          style={[styles.freeFilter, showOnlyFree && styles.freeFilterActive]}
-          onPress={() => setShowOnlyFree(!showOnlyFree)}
-        >
-          <Text style={[styles.freeFilterText, showOnlyFree && styles.freeFilterTextActive]}>
-            🔄 仅看可交换
-          </Text>
-        </Pressable>
+          <Pressable
+            style={[styles.freeFilter, showOnlyFree && styles.freeFilterActive]}
+            onPress={() => setShowOnlyFree(!showOnlyFree)}
+          >
+            <Text style={[styles.freeFilterText, showOnlyFree && styles.freeFilterTextActive]}>
+              🔄 仅看可交换
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       <ScrollView
@@ -146,6 +148,9 @@ export default function SkillsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: Colors.background,
+  },
+  fixedHeader: {
     backgroundColor: Colors.background,
   },
   header: {

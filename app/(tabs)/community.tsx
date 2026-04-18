@@ -109,6 +109,9 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
+    position: 'sticky',
+    top: 0,
+    zIndex: 10,
   },
   communitySelector: {
     flexDirection: 'row',

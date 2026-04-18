@@ -59,77 +59,77 @@ export default function HelpScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.locationBar}>
-          <Text style={styles.locationIcon}>📍</Text>
-          <Text style={styles.locationText}>幸福小区</Text>
-        </View>
+      <View style={styles.fixedHeader}>
+        <View style={styles.header}>
+          <View style={styles.locationBar}>
+            <Text style={styles.locationIcon}>📍</Text>
+            <Text style={styles.locationText}>幸福小区</Text>
+          </View>
 
-        <View style={styles.searchBar}>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="搜索求助..."
-            placeholderTextColor={Colors.textLight}
-            value={searchText}
-            onChangeText={setSearchText}
+          <View style={styles.searchBar}>
+            <TextInput
+              style={styles.searchInput}
+              placeholder="搜索求助..."
+              placeholderTextColor={Colors.textLight}
+              value={searchText}
+              onChangeText={setSearchText}
+            />
+          </View>
+        </View>
+      </View>
+
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={Colors.primary}
           />
-        </View>
-      </View>
+        }
+      >
 
-      <View style={styles.categories}>
-        <Text style={styles.sectionTitle}>分类</Text>
-        <View style={styles.categoryGrid}>
-          {helpCategories.map(cat => (
-            <Pressable
-              key={cat.id}
-              style={[
-                styles.categoryItem,
-                selectedCategory === cat.id && styles.categoryItemSelected,
-              ]}
-              onPress={() => handleCategoryPress(cat.id)}
-            >
-              <Text style={styles.categoryIcon}>{cat.icon}</Text>
-              <Text style={[
-                styles.categoryName,
-                selectedCategory === cat.id && styles.categoryNameSelected,
-              ]}>
-                {cat.name}
-              </Text>
+        <View style={styles.categories}>
+          <Text style={styles.sectionTitle}>分类</Text>
+          <View style={styles.categoryGrid}>
+            {helpCategories.map(cat => (
+              <Pressable
+                key={cat.id}
+                style={[
+                  styles.categoryItem,
+                  selectedCategory === cat.id && styles.categoryItemSelected,
+                ]}
+                onPress={() => handleCategoryPress(cat.id)}
+              >
+                <Text style={styles.categoryIcon}>{cat.icon}</Text>
+                <Text style={[
+                  styles.categoryName,
+                  selectedCategory === cat.id && styles.categoryNameSelected,
+                ]}>
+                  {cat.name}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.listHeader}>
+          <Text style={styles.sectionTitle}>附近求助</Text>
+          {selectedCategory && (
+            <Pressable onPress={() => setSelectedCategory(null)}>
+              <Text style={styles.clearText}>清除筛选</Text>
             </Pressable>
-          ))}
+          )}
         </View>
-      </View>
 
-      <View style={styles.listHeader}>
-        <Text style={styles.sectionTitle}>附近求助</Text>
-        {selectedCategory && (
-          <Pressable onPress={() => setSelectedCategory(null)}>
-            <Text style={styles.clearText}>清除筛选</Text>
-          </Pressable>
-        )}
-      </View>
-
-      {filteredRequests.length === 0 ? (
-        <View style={styles.emptyContainer}>
+        {filteredRequests.length === 0 ? (
           <View style={styles.empty}>
             <Text style={styles.emptyIcon}>📭</Text>
             <Text style={styles.emptyTitle}>暂无求助</Text>
             <Text style={styles.emptyDesc}>换个分类试试</Text>
           </View>
-        </View>
-      ) : (
-        <ScrollView
-          style={styles.scrollContainer}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor={Colors.primary}
-            />
-          }
-        >
+        ) : (
           <View style={styles.masonryContainer}>
             <View style={styles.column}>
               {leftData.map(item => (
@@ -146,8 +146,8 @@ export default function HelpScreen() {
               ))}
             </View>
           </View>
-        </ScrollView>
-      )}
+        )}
+      </ScrollView>
 
       <Pressable style={styles.fab}>
         <Text style={styles.fabIcon}>+</Text>
@@ -160,6 +160,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  fixedHeader: {
+    backgroundColor: Colors.background,
+  },
+  scrollView: {
+    flex: 1,
   },
   header: {
     backgroundColor: Colors.surface,
@@ -245,14 +251,9 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.bodyMedium,
     color: Colors.primary,
   },
-  scrollContainer: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: Spacing.md,
-  },
   masonryContainer: {
     flexDirection: 'row',
+    paddingHorizontal: Spacing.md,
   },
   column: {
     flex: 1,
@@ -260,14 +261,10 @@ const styles = StyleSheet.create({
   cardWrapper: {
     marginBottom: CARD_PADDING,
   },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   empty: {
     alignItems: 'center',
     paddingVertical: Spacing.xxl,
+    paddingHorizontal: Spacing.md,
   },
   emptyIcon: {
     fontSize: 48,
