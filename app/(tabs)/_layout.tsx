@@ -1,56 +1,80 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { Text } from 'react-native';
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Colors } from '@/constants/colors';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: Colors.primary,
+        tabBarInactiveTintColor: Colors.textSecondary,
         headerShown: false,
-        tabBarButton: HapticTab,
+        tabBarStyle: {
+          backgroundColor: Colors.surface,
+          borderTopColor: Colors.border,
+          borderTopWidth: 1,
+          height: 70,
+          paddingBottom: 8,
+          paddingTop: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '500',
+        },
       }}>
       <Tabs.Screen
-        name="index"
+        name="help"
         options={{
-          title: '首页',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: '互助',
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon icon={focused ? '🤝' : '🤝'} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
-        name="list"
+        name="market"
         options={{
-          title: '列表',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="list.bullet.rectangle" color={color} />,
+          title: '市集',
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon icon={focused ? '🏪' : '🏪'} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="skills"
         options={{
-          title: '网络',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="network" color={color} />,
+          title: '技能',
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon icon={focused ? '🔧' : '🔧'} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
-        name="animate"
+        name="community"
         options={{
-          title: '动画',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="play.circle.fill" color={color} />,
+          title: '社区',
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon icon={focused ? '📰' : '📰'} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: '我的',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.crop.circle.fill" color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon icon={focused ? '👤' : '👤'} color={color} />
+          ),
         }}
       />
     </Tabs>
   );
+}
+
+function TabIcon({ icon }: { icon: string; color: string }) {
+  return <Text style={{ fontSize: 24 }}>
+    {icon}
+    </Text>;
 }
